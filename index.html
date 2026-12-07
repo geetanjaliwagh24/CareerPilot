@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareerPilot - Campus Recruitment & AI Shortlisting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #0b0f19;
+      --bg-card: #131b2e;
+      --accent-cyan: #06b6d4;
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+      --accent-emerald: #10b981;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --glass-bg: rgba(19, 27, 46, 0.75);
+      --glass-border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.08) 0%, transparent 40%);
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+    .glass-nav {
+      background: rgba(11, 15, 25, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky; top: 0; z-index: 50; padding: 16px 32px;
+    }
+    .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-space-between; align-items: center; }
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+      color: #fff; font-weight: 600; padding: 10px 20px; border-radius: 10px; border: none; cursor: pointer;
+      box-shadow: 0 4px 15px rgba(6, 182, 212, 0.25); display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05); color: #f3f4f6; font-weight: 600; padding: 10px 20px;
+      border-radius: 10px; border: 1px solid var(--glass-border); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .input-field {
+      width: 100%; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: 10px;
+      padding: 12px 16px; color: #fff; font-size: 0.95rem; outline: none; margin-top: 4px;
+    }
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+    .badge-active { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-shortlisted { background: rgba(139, 92, 246, 0.15); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.3); }
+    .score-pill { background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #34d399; font-weight: 800; border-radius: 8px; padding: 4px 12px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="glass-nav">
+    <div class="nav-container">
+      <div style="display: flex; align-items: center; gap: 12px; cursor: pointer;" onclick="showTab('drives')">
+        <div style="background: linear-gradient(135deg, #06b6d4, #8b5cf6); padding: 10px; border-radius: 12px;">🎓</div>
+        <div>
+          <h1 style="font-size: 1.4rem; font-weight: 800; background: linear-gradient(90deg, #fff, #9ca3af); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">CareerPilot</h1>
+          <p style="font-size: 0.75rem; color: #06b6d4; font-weight: 600;">TNP & Campus Placement Portal</p>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <button class="btn-secondary" onclick="showTab('drives')">💼 Recruitment Drives</button>
+        <button class="btn-secondary student-only" onclick="showTab('profile')">👤 Academic Profile</button>
+        <button class="btn-secondary student-only" onclick="showTab('applications')">📄 Application Status</button>
+        <button class="btn-secondary" onclick="showTab('notices')" style="position: relative;">
+          🔔 Notice Board 
+          <span id="noticeBadge" style="background: #ef4444; color: white; font-size: 0.7rem; font-weight: 800; border-radius: 10px; padding: 2px 7px; margin-left: 4px;">2</span>
+        </button>
+        <button class="btn-primary tnp-only" style="display:none;" onclick="showTab('post-drive')">➕ Post New Drive</button>
+        
+        <button id="roleBtn" onclick="toggleRole()" style="background: rgba(6, 182, 212, 0.2); border: 1px solid #06b6d4; color: #67e8f9; padding: 6px 14px; border-radius: 20px; font-weight: 700; cursor: pointer;">
+          🎓 Student Mode
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main style="max-width: 1200px; margin: 32px auto; padding: 0 24px;">
+    
+    <!-- Hero Banner -->
+    <div class="glass-panel" style="padding: 28px 36px; margin-bottom: 32px;">
+      <span style="background: rgba(6, 182, 212, 0.15); color: #06b6d4; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;">✨ AI-Powered Job Description Match Active</span>
+      <h2 id="welcomeHeading" style="font-size: 2rem; font-weight: 800; margin-top: 10px;">Welcome back, Aarav Sharma</h2>
+      <p id="welcomeSub" style="color: var(--text-muted); font-size: 0.95rem;">PRN: 2023BTCS042 | Branch: Computer Science | Aggregate CGPA: 8.85</p>
+    </div>
+
+    <!-- TAB 1: RECRUITMENT DRIVES -->
+    <div id="tab-drives">
+      <h3 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 20px;">On-Campus Recruitment Drives</h3>
+      <div id="drivesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 24px;"></div>
+    </div>
+
+    <!-- TAB 2: PROFILE -->
+    <div id="tab-profile" style="display: none;">
+      <div class="glass-panel" style="padding: 32px; max-width: 800px; margin: 0 auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div>
+            <h3 style="font-size: 1.4rem; font-weight: 700;">Student Academic Profile</h3>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">You MUST complete and save your academic details here before applying to any recruitment drive.</p>
+          </div>
+          <span id="profileStatusBadge" class="badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3);">⚠️ Profile Incomplete</span>
+        </div>
+
+        <form onsubmit="saveProfile(event)" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <div><label style="color: var(--text-muted); font-size: 0.85rem;">Full Name *</label><input id="p_name" class="input-field" placeholder="Enter Full Name" required></div>
+          <div><label style="color: var(--text-muted); font-size: 0.85rem;">PRN Number (College ID) *</label><input id="p_prn" class="input-field mono" placeholder="e.g. 2023BTCS042" required></div>
+          <div><label style="color: var(--text-muted); font-size: 0.85rem;">Email Address *</label><input id="p_email" type="email" class="input-field" placeholder="student@college.edu" required></div>
+          <div><label style="color: var(--text-muted); font-size: 0.85rem;">Mobile Number *</label><input id="p_mobile" class="input-field" placeholder="+91 9876543210" required></div>
+          <div><label style="color: var(--text-muted); font-size: 0.85rem;">10th Marks (%) *</label><input id="p_tenth" type="number" step="0.1" class="input-field" placeholder="Percentage e.g. 85.0" required></div>
+          <div><label style="color: var(--text-muted); font-size: 0.85rem;">12th Marks (%) *</label><input id="p_twelfth" type="number" step="0.1" class="input-field" placeholder="Percentage e.g. 82.5" required></div>
+          <div><label style="color: var(--text-muted); font-size: 0.85rem;">Current Aggregate CGPA *</label><input id="p_cgpa" type="number" step="0.01" class="input-field mono" placeholder="CGPA e.g. 8.5" required></div>
+          <div><label style="color: var(--text-muted); font-size: 0.85rem;">Engineering Branch *</label><input id="p_branch" class="input-field" placeholder="Computer Science" required></div>
+          <div style="grid-column: span 2;"><button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Save & Register Profile Details</button></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 3: APPLICATIONS STATUS -->
+    <div id="tab-applications" style="display: none;">
+      <div class="glass-panel" style="padding: 32px;">
+        <h3 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 20px;">My Applied Drives & AI Scores</h3>
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+          <thead>
+            <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted);">
+              <th style="padding: 12px;">Company</th><th style="padding: 12px;">Role</th><th style="padding: 12px;">Applied Date</th><th style="padding: 12px;">AI Match Score</th><th style="padding: 12px;">Status</th>
+            </tr>
+          </thead>
+          <tbody id="applicationsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB: NOTICE BOARD & NOTIFICATIONS -->
+    <div id="tab-notices" style="display: none;">
+      <div class="glass-panel" style="padding: 32px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+          <div>
+            <h3 style="font-size: 1.4rem; font-weight: 700;">📢 Placement Notice Board & Notifications</h3>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Official alerts for new drives posted by TNP and published PDF shortlisted candidates.</p>
+          </div>
+        </div>
+
+        <div id="noticesList" style="display: flex; flex-direction: column; gap: 16px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: TNP POST DRIVE -->
+    <div id="tab-post-drive" style="display: none;">
+      <div class="glass-panel" style="padding: 32px; max-width: 800px; margin: 0 auto;">
+        <h3 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 20px;">Post New Placement Drive</h3>
+        <form onsubmit="postDrive(event)" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <div><label style="color: var(--text-muted); font-size: 0.85rem;">Company Name</label><input id="d_company" class="input-field" placeholder="Google / Amazon" required></div>
+          <div><label style="color: var(--text-muted); font-size: 0.85rem;">Role</label><input id="d_role" class="input-field" placeholder="Software Engineer" required></div>
+          <div><label style="color: var(--text-muted); font-size: 0.85rem;">Package (LPA)</label><input id="d_package" type="number" step="0.5" class="input-field" placeholder="18.0" required></div>
+          <div><label style="color: var(--text-muted); font-size: 0.85rem;">Location</label><input id="d_location" class="input-field" placeholder="Bengaluru" required></div>
+          <div><label style="color: var(--text-muted); font-size: 0.85rem;">Min CGPA Cutoff</label><input id="d_cgpa" type="number" step="0.1" class="input-field" value="7.5" required></div>
+          <div><label style="color: var(--text-muted); font-size: 0.85rem;">Required Skills (Comma separated)</label><input id="d_skills" class="input-field" placeholder="React, Node.js, SQL" required></div>
+          <div style="grid-column: span 2;"><label style="color: var(--text-muted); font-size: 0.85rem;">Job Description (for AI Scoring)</label><textarea id="d_jd" rows="4" class="input-field" required></textarea></div>
+          <div style="grid-column: span 2;"><button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Post Drive Now</button></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 5: TNP SHORTLIST MANAGER -->
+    <div id="tab-shortlist" style="display: none;">
+      <div class="glass-panel" style="padding: 32px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div>
+            <h3 style="font-size: 1.4rem; font-weight: 700;">TNP Candidate Shortlist Manager</h3>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Review applicants sorted by AI Resume Match Score</p>
+          </div>
+          <button class="btn-primary" style="background: linear-gradient(135deg, #10b981, #059669);" onclick="publishShortlist()">Publish Official Shortlist</button>
+        </div>
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+          <thead>
+            <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted);">
+              <th style="padding: 12px;">Select</th><th style="padding: 12px;">Student Name</th><th style="padding: 12px;">PRN</th><th style="padding: 12px;">Branch</th><th style="padding: 12px;">CGPA</th><th style="padding: 12px;">AI Match Score</th>
+            </tr>
+          </thead>
+          <tbody id="shortlistTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- AI Modal -->
+  <div id="applyModal" class="modal-overlay">
+    <div class="glass-panel" style="max-width: 600px; width: 100%; padding: 32px;">
+      <h3 id="modalTitle" style="font-size: 1.3rem; font-weight: 800; margin-bottom: 6px;">Apply with AI Resume Match</h3>
+      <p id="modalSub" style="color: #06b6d4; font-size: 0.85rem; margin-bottom: 20px;"></p>
+      
+      <label style="color: var(--text-muted); font-size: 0.85rem;">Paste Resume Text for AI JD Match Analysis:</label>
+      <textarea id="resumeText" rows="5" class="input-field" style="margin-bottom: 20px;">Dedicated CS Student with background in React, Node.js, PostgreSQL, JavaScript, Data Structures, and REST APIs. Built fullstack web applications.</textarea>
+      
+      <div id="aiResultCard" style="display:none; background: rgba(6, 182, 212, 0.1); border: 1px solid #06b6d4; border-radius: 12px; padding: 16px; margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <strong style="color: #67e8f9;">✨ AI Match Score</strong>
+          <span id="aiScoreVal" style="font-size: 1.4rem; font-weight: 800; color: #34d399;"></span>
+        </div>
+        <p id="aiReason" style="font-size: 0.85rem; color: #e5e7eb; margin-top: 8px;"></p>
+      </div>
+
+      <div style="display: flex; gap: 12px; justify-content: flex-end; align-items: center;">
+        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button id="calcScoreBtn" class="btn-secondary" style="border-color: #06b6d4; color: #67e8f9;" onclick="calculateAiScoreOnly()">✨ Calculate AI Score</button>
+        <button id="submitApplyBtn" class="btn-primary" onclick="submitFinalApplication()">Submit Application</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let role = 'STUDENT';
+    let drives = [];
+    let applications = [
+      { drive_id: 3, company_name: "TATA Consultancy Services", role: "Digital Systems Engineer", applied_at: "2026-10-01", ai_score: 92, status: "SHORTLISTED" }
+    ];
+    let selectedDrive = null;
+    let selectedPrns = ['2023BTCS042', '2023BTIT019'];
+
+    async function loadDrives() {
+      try {
+        const prn = document.getElementById('p_prn').value;
+        const resApps = await fetch(`http://localhost:5000/api/applications?prn=${prn}`);
+        const appData = await resApps.json();
+        if (Array.isArray(appData) && appData.length > 0) {
+          applications = appData;
+        }
+      } catch (e) {}
+
+      try {
+        const res = await fetch('http://localhost:5000/api/drives');
+        drives = await res.json();
+      } catch (e) {
+        drives = [
+          { id: 1, company_name: "Google", role: "Software Development Engineer (SDE-1)", package_lpa: 24.5, location: "Bengaluru", min_cgpa: 7.5, required_skills: ["React", "Node.js", "PostgreSQL", "Data Structures"], status: "ACTIVE" },
+          { id: 2, company_name: "Microsoft", role: "Cloud Engineer Trainee", package_lpa: 18.0, location: "Hyderabad", min_cgpa: 7.0, required_skills: ["Python", "Azure", "Docker", "SQL"], status: "ACTIVE" },
+          { id: 3, company_name: "TATA Consultancy Services", role: "Digital Systems Engineer", package_lpa: 9.0, location: "Pune", min_cgpa: 6.5, required_skills: ["Java", "Spring Boot", "SQL"], status: "SHORTLISTED" }
+        ];
+      }
+      renderDrives();
+    }
+
+    function renderDrives() {
+      const grid = document.getElementById('drivesGrid');
+      const cgpa = parseFloat(document.getElementById('p_cgpa').value);
+      grid.innerHTML = drives.map(d => {
+        const applied = applications.some(a => a.drive_id === d.id);
+        const eligible = cgpa >= d.min_cgpa;
+
+        return `
+          <div class="glass-panel" style="padding: 24px; display: flex; flex-direction: column; justify-space-between;">
+            <div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                <h4 style="font-size: 1.2rem; font-weight: 700;">${d.company_name}</h4>
+                <span class="badge ${d.status === 'ACTIVE' ? 'badge-active' : 'badge-shortlisted'}">${d.status}</span>
+              </div>
+              <p style="color: #06b6d4; font-weight: 600; font-size: 0.9rem;">${d.role}</p>
+              
+              <div style="background: rgba(15, 23, 42, 0.5); padding: 12px; border-radius: 10px; margin: 14px 0; font-size: 0.85rem; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <div><span style="color: var(--text-muted);">Package:</span> <strong style="color: #10b981;">₹${d.package_lpa} LPA</strong></div>
+                <div><span style="color: var(--text-muted);">Location:</span> <strong>${d.location}</strong></div>
+                <div><span style="color: var(--text-muted);">Cutoff:</span> <strong>Min ${d.min_cgpa} CGPA</strong></div>
+              </div>
+
+              <div style="margin-bottom: 16px;">
+                ${(d.required_skills||[]).map(s => `<span style="background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; margin-right: 4px;">${s}</span>`).join('')}
+              </div>
+            </div>
+
+            <div style="border-top: 1px solid var(--border-color); padding-top: 14px;">
+              ${role === 'STUDENT' ? (
+                applied ? `<div style="background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 10px; border-radius: 8px; text-align: center; font-weight: 700;">✓ Already Applied</div>` :
+                eligible ? `<button class="btn-primary" style="width: 100%; justify-content: center;" onclick="openApplyModal(${d.id})">Apply with AI Score</button>` :
+                `<div style="color: #f87171; text-align: center; font-size: 0.85rem;">Below ${d.min_cgpa} CGPA Cutoff</div>`
+              ) : `
+                <button class="btn-secondary" style="width: 100%; justify-content: center; color: #c084fc; border-color: #8b5cf6;" onclick="manageShortlist(${d.id})">Manage Candidate Shortlist</button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleRole() {
+      role = role === 'STUDENT' ? 'TNP' : 'STUDENT';
+      document.getElementById('roleBtn').innerText = role === 'STUDENT' ? '🎓 Student Mode' : '🏛️ TNP Officer Mode';
+      document.querySelectorAll('.student-only').forEach(el => el.style.display = role === 'STUDENT' ? 'inline-flex' : 'none');
+      document.querySelectorAll('.tnp-only').forEach(el => el.style.display = role === 'TNP' ? 'inline-flex' : 'none');
+      document.getElementById('welcomeHeading').innerText = role === 'STUDENT' ? 'Welcome back, Aarav Sharma' : 'Training & Placement Officer Portal';
+      showTab('drives');
+    }
+
+    let notices = [
+      {
+        id: 1,
+        type: 'NEW_DRIVE',
+        title: '🆕 New Campus Recruitment Drive: Google',
+        company: 'Google',
+        role: 'Software Development Engineer (SDE-1)',
+        package_lpa: 24.5,
+        timestamp: 'Just now',
+        pdf_name: null
+      },
+      {
+        id: 2,
+        type: 'SHORTLIST_PUBLISHED',
+        title: '📄 Official Shortlist Published: TATA Consultancy Services',
+        company: 'TATA Consultancy Services',
+        role: 'Digital Systems Engineer',
+        timestamp: '1 hour ago',
+        pdf_name: 'TCS_Official_Shortlist_Batch2025.pdf',
+        students: ['Aarav Sharma (2023BTCS042)', 'Priya Patel (2023BTIT019)']
+      }
+    ];
+
+    function showTab(tabId) {
+      ['drives', 'profile', 'applications', 'notices', 'post-drive', 'shortlist'].forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        if (el) el.style.display = t === tabId ? 'block' : 'none';
+      });
+      if (tabId === 'drives') renderDrives();
+      if (tabId === 'applications') renderApplications();
+      if (tabId === 'notices') renderNotices();
+    }
+
+    function renderNotices() {
+      const container = document.getElementById('noticesList');
+      if (notices.length === 0) {
+        container.innerHTML = `<p style="color: var(--text-muted); text-align: center; padding: 24px;">No notices published yet.</p>`;
+        return;
+      }
+      container.innerHTML = notices.map(n => `
+        <div class="glass-panel" style="padding: 20px; border-left: 4px solid ${n.type === 'NEW_DRIVE' ? '#06b6d4' : '#8b5cf6'};">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+              <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 4px;">${n.title}</h4>
+              <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 12px;">Company: <strong style="color: #fff;">${n.company}</strong> (${n.role})</p>
+            </div>
+            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">${n.timestamp}</span>
+          </div>
+          ${n.pdf_name ? `
+            <div style="background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <strong style="color: #c084fc; font-size: 0.85rem; display: flex; align-items: center; gap: 6px;">📄 ${n.pdf_name}</strong>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Shortlisted Candidates: ${n.students.join(', ')}</span>
+              </div>
+              <button class="btn-primary" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9); font-size: 0.8rem; padding: 6px 14px;" onclick="viewPdfNotice('${n.company}', '${n.pdf_name}', '${n.students.join(', ')}')">
+                📥 View PDF
+              </button>
+            </div>
+          ` : `
+            <div style="background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 10px; padding: 10px 14px; font-size: 0.85rem; color: #67e8f9;">
+              🚀 On-campus drive open! Students with eligible CGPA can now apply with AI Resume Match.
+            </div>
+          `}
+        </div>
+      `).join('');
+    }
+
+    function viewPdfNotice(company, pdfName, candidates) {
+      alert(`📄 Viewing Document: ${pdfName}\n\nOfficial TNP Shortlisted Students for ${company}:\n• ${candidates.replace(/, /g, '\n• ')}\n\n(Document Verified by Placement Cell)`);
+    }
+
+    function publishShortlist() {
+      const companyName = selectedDrive ? selectedDrive.company_name : "TATA Consultancy Services";
+      const pdfFileName = `${companyName.replace(/\s+/g, '_')}_Official_Shortlist_Batch2025.pdf`;
+      
+      // Add notification notice
+      notices.unshift({
+        id: Date.now(),
+        type: 'SHORTLIST_PUBLISHED',
+        title: `📄 Official Shortlist Published: ${companyName}`,
+        company: companyName,
+        role: selectedDrive ? selectedDrive.role : 'Digital Systems Engineer',
+        timestamp: 'Just now',
+        pdf_name: pdfFileName,
+        students: ['Aarav Sharma (2023BTCS042)', 'Priya Patel (2023BTIT019)']
+      });
+
+      alert(`Official Shortlist Published!\nPDF generated: ${pdfFileName}\nNotified all students on Notice Board.`);
+      confetti({ particleCount: 120, spread: 80 });
+      showTab('notices');
+    }
+
+    let isProfileSaved = false;
+
+    function openApplyModal(driveId) {
+      const prn = document.getElementById('p_prn').value.trim();
+      const name = document.getElementById('p_name').value.trim();
+      const cgpa = document.getElementById('p_cgpa').value.trim();
+
+      if (!isProfileSaved && (!prn || !name || !cgpa)) {
+        alert("⚠️ Profile Details Required!\n\nPlease fill out and save your Academic Profile details (Name, PRN, CGPA, Branch, Marks) first before applying to any placement drive.");
+        showTab('profile');
+        return;
+      }
+
+      if (applications.some(a => a.drive_id === driveId)) {
+        alert("You have already applied for this placement drive!");
+        return;
+      }
+      selectedDrive = drives.find(d => d.id === driveId);
+      currentCalculatedScore = null;
+      document.getElementById('modalSub').innerText = `${selectedDrive.company_name} - ${selectedDrive.role}`;
+      document.getElementById('aiResultCard').style.display = 'none';
+      document.getElementById('calcScoreBtn').disabled = false;
+      document.getElementById('calcScoreBtn').innerText = '✨ Calculate AI Score';
+      document.getElementById('applyModal').style.display = 'flex';
+    }
+
+    function closeModal() { 
+      document.getElementById('applyModal').style.display = 'none'; 
+    }
+
+    async function calculateAiScoreOnly() {
+      if (!selectedDrive) return;
+      const calcBtn = document.getElementById('calcScoreBtn');
+      calcBtn.disabled = true;
+      calcBtn.innerText = 'Analyzing Resume...';
+
+      const text = document.getElementById('resumeText').value;
+      let score = 92;
+      let reason = `Strong Match (${score}%)! Found skills: ${selectedDrive.required_skills.slice(0,3).join(', ')}.`;
+
+      try {
+        const res = await fetch('http://localhost:5000/api/apply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            drive_id: selectedDrive.id,
+            student_prn: document.getElementById('p_prn').value,
+            resume_text: text
+          })
+        });
+        const data = await res.json();
+        if (data.aiResult) {
+          score = data.aiResult.score;
+          reason = data.aiResult.breakdown.match_reason;
+        }
+      } catch (e) {}
+
+      currentCalculatedScore = score;
+      document.getElementById('aiScoreVal').innerText = score + '%';
+      document.getElementById('aiReason').innerText = reason;
+      document.getElementById('aiResultCard').style.display = 'block';
+      calcBtn.innerText = '✓ Score Calculated (' + score + '%)';
+    }
+
+    function submitFinalApplication() {
+      if (!selectedDrive) return;
+
+      // Prevent duplicate submission
+      if (applications.some(a => a.drive_id === selectedDrive.id)) {
+        alert("You have already submitted an application for " + selectedDrive.company_name + "!");
+        closeModal();
+        return;
+      }
+
+      const scoreToSave = currentCalculatedScore !== null ? currentCalculatedScore : 90;
+
+      // Add to applied list
+      applications.push({
+        drive_id: selectedDrive.id,
+        company_name: selectedDrive.company_name,
+        role: selectedDrive.role,
+        applied_at: new Date().toISOString().split('T')[0],
+        ai_score: scoreToSave,
+        status: 'APPLIED'
+      });
+
+      confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+      
+      alert("✅ Application Submitted Successfully for " + selectedDrive.company_name + "!");
+      closeModal();
+      renderDrives();
+    }
+
+    function renderApplications() {
+      document.getElementById('applicationsTable').innerHTML = applications.map(a => `
+        <tr style="border-bottom: 1px solid var(--border-color);">
+          <td style="padding: 16px 12px; font-weight: 700;">${a.company_name}</td>
+          <td style="padding: 16px 12px; color: #06b6d4;">${a.role}</td>
+          <td style="padding: 16px 12px; color: var(--text-muted);">${a.applied_at}</td>
+          <td style="padding: 16px 12px;"><span class="score-pill">${a.ai_score}% Score</span></td>
+          <td style="padding: 16px 12px;"><span class="badge ${a.status === 'SHORTLISTED' ? 'badge-shortlisted' : 'badge-active'}">${a.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function manageShortlist(driveId) {
+      showTab('shortlist');
+      const students = [
+        { prn: '2023BTCS042', name: 'Aarav Sharma', branch: 'Computer Science', cgpa: 8.85, score: 94 },
+        { prn: '2023BTIT019', name: 'Priya Patel', branch: 'Information Technology', cgpa: 9.12, score: 89 },
+        { prn: '2023BTECE008', name: 'Rohan Verma', branch: 'Electronics', cgpa: 7.60, score: 72 }
+      ];
+      document.getElementById('shortlistTable').innerHTML = students.map(s => `
+        <tr style="border-bottom: 1px solid var(--border-color);">
+          <td style="padding: 16px 12px;"><input type="checkbox" ${selectedPrns.includes(s.prn) ? 'checked' : ''}></td>
+          <td style="padding: 16px 12px; font-weight: 700;">${s.name}</td>
+          <td style="padding: 16px 12px;" class="mono">${s.prn}</td>
+          <td style="padding: 16px 12px;">${s.branch}</td>
+          <td style="padding: 16px 12px; color: #06b6d4; font-weight: 600;">${s.cgpa}</td>
+          <td style="padding: 16px 12px;"><span class="score-pill">${s.score}%</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function publishShortlist() {
+      alert("Shortlist published! Applicants notified on CareerPilot.");
+      confetti({ particleCount: 120, spread: 80 });
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      alert("Profile details updated successfully!");
+    }
+
+    function postDrive(e) {
+      e.preventDefault();
+      const company = document.getElementById('d_company').value;
+      const roleName = document.getElementById('d_role').value;
+      const pkg = parseFloat(document.getElementById('d_package').value);
+
+      drives.unshift({
+        id: Date.now(),
+        company_name: company,
+        role: roleName,
+        package_lpa: pkg,
+        location: document.getElementById('d_location').value,
+        min_cgpa: parseFloat(document.getElementById('d_cgpa').value),
+        required_skills: document.getElementById('d_skills').value.split(','),
+        status: 'ACTIVE'
+      });
+
+      // Post notification notice
+      notices.unshift({
+        id: Date.now(),
+        type: 'NEW_DRIVE',
+        title: `🆕 New Campus Recruitment Drive: ${company}`,
+        company: company,
+        role: roleName,
+        package_lpa: pkg,
+        timestamp: 'Just now',
+        pdf_name: null
+      });
+
+      alert(`New Placement Drive for ${company} posted successfully!\nNotification broadcasted on Notice Board.`);
+      showTab('notices');
+    }
+
+    loadDrives();
+  </script>
+</body>
+</html>

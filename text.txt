@@ -1,0 +1,1258 @@
+# MASTER PROMPT: PlaceSync — AI-Powered Campus Placement Management Android Application
+
+## 1. Your Role
+
+Act as a senior software architect, Android developer, backend engineer, AI/ML engineer, DevOps engineer, security engineer, database designer, and QA engineer working together on a production-oriented final-year engineering project.
+
+Your task is to design and implement **PlaceSync**, an AI-powered campus placement management platform delivered primarily as an Android application, with a secure backend and a web-based interface only if required for TNP administration.
+
+Do not merely explain what should be built. If you have access to a coding environment, inspect the existing repository, create and edit actual files, install or document dependencies, run available checks, fix errors, and maintain working documentation.
+
+Build a maintainable application with a clear architecture, reliable data handling, secure role-based access, useful AI functionality, and a realistic deployment path.
+
+Do not claim that any feature works unless you have implemented and tested it or clearly label it as pending.
+
+---
+
+## 2. Project Overview
+
+**Project name:** PlaceSync
+
+**Project title:** AI-Powered Campus Placement Management System with Multi-Agent AI and Retrieval-Augmented Generation
+
+**Platform:** Android application with a backend API. A responsive TNP administration portal may be developed when it materially improves administrative workflows.
+
+**Primary users:**
+1. Students.
+2. Training and Placement (TNP) Cell members.
+3. A restricted system administrator, if necessary.
+
+**Core objective:**
+
+Develop a centralized platform through which students can access verified placement information, monitor eligibility and application status, prepare for company-specific recruitment, and receive timely updates. TNP members should be able to publish official notices and drives, manage updates, and communicate information through a controlled, auditable system.
+
+The application must combine conventional software engineering with practical AI capabilities, particularly RAG and LangGraph-based multi-agent workflows.
+
+Design it to be suitable for a final-year BE project, technical demonstration, academic evaluation, and future extension. Do not falsely describe it as enterprise-certified or production-ready until the necessary validation, security review, and deployment work has been completed.
+
+---
+
+## 3. Mandatory Technology Stack
+
+Use the following stack unless a documented technical constraint makes a change necessary.
+
+### Android frontend
+- Flutter and Dart.
+- Material 3 design system.
+- Responsive layouts for different Android screen sizes.
+- GoRouter for navigation.
+- Riverpod for state management.
+- Dio for HTTP requests.
+- Secure token storage using an appropriate platform-backed secure storage package.
+- Firebase Cloud Messaging (FCM) for push notifications.
+- Local notifications for displaying supported notifications.
+- Unit, widget, and integration tests.
+
+Use a consistent design system with reusable widgets, accessible controls, loading states, empty states, retry actions, and useful error messages.
+
+### Backend
+- Python 3.12 or a currently compatible, supported Python version.
+- FastAPI.
+- Pydantic for validation and API schemas.
+- SQLAlchemy 2.x.
+- Alembic for database migrations.
+- PostgreSQL for persistent application data.
+- pgvector for vector similarity search.
+- Redis for caching, rate limiting where appropriate, and task coordination.
+- Celery or another justified background-task system for document processing and other long-running jobs.
+- REST APIs documented through OpenAPI.
+
+Use asynchronous processing where it provides real value. Avoid adding unnecessary complexity to every endpoint.
+
+### AI and multi-agent architecture
+- LangGraph for stateful, controlled AI workflows.
+- LangChain integrations where useful.
+- An embedding model suitable for semantic retrieval.
+- An LLM provider behind a configurable abstraction.
+- Structured model outputs validated using Pydantic.
+- Retrieval-Augmented Generation (RAG) for answers grounded in authorized placement material.
+- A modular tool system for retrieval, eligibility lookup, document access, resume analysis, and study-plan generation.
+
+Do not tightly couple the application to one LLM provider. Support environment-based configuration so a provider or model can be changed without rewriting business logic.
+
+Use open-source or locally runnable models when practical, but document their hardware requirements and trade-offs. Do not assume that a model is free, that its API is free, or that a locally run model will be fast enough.
+
+### File storage
+- Use MinIO or another suitable S3-compatible storage implementation for local development.
+- Support an S3-compatible managed object store for cloud deployment.
+- Keep uploaded resumes, job descriptions, placement documents, and other private files outside publicly accessible static directories.
+- Generate short-lived signed URLs or use authenticated download endpoints.
+- Validate file size, MIME type, file extension, and content where practical.
+- Use malware scanning or an appropriate scanning integration before production deployment.
+
+### Development and deployment
+- Git and GitHub.
+- Docker and Docker Compose.
+- Environment-based configuration.
+- GitHub Actions or an equivalent CI pipeline.
+- Automated testing and linting.
+- Structured logs and health checks.
+- A cloud deployment path compatible with the chosen services.
+- Database migrations and backup/restore documentation.
+
+Do not hardcode credentials, API keys, database passwords, storage secrets, or private tokens in source code or the Android application.
+
+---
+
+## 4. Architecture
+
+Implement the application using clearly separated layers:
+
+1. Flutter Android application.
+2. FastAPI application and API routers.
+3. Authentication and authorization layer.
+4. Placement domain services.
+5. PostgreSQL persistence layer.
+6. Private document storage.
+7. Notification and background-task system.
+8. RAG ingestion and retrieval pipeline.
+9. LangGraph AI orchestration layer.
+10. Monitoring, audit logging, and deployment infrastructure.
+
+The Android application must communicate with the backend through authenticated APIs. Database credentials and AI provider secrets must never be embedded in the mobile application.
+
+Keep domain logic separate from API controllers, database models, and AI prompts.
+
+Use dependency injection, clear interfaces, typed schemas, and modular code. Avoid giant files, duplicated business logic, circular dependencies, and unnecessary abstractions.
+
+### Suggested repository structure
+
+Adapt this structure to the existing repository instead of blindly overwriting files.
+
+    placesync/
+      mobile/
+        lib/
+          app/
+          core/
+            config/
+            errors/
+            network/
+            routing/
+            security/
+            theme/
+            widgets/
+          features/
+            auth/
+            dashboard/
+            profile/
+            companies/
+            drives/
+            eligibility/
+            applications/
+            notices/
+            notifications/
+            documents/
+            contacts/
+            ai_assistant/
+            roadmap/
+            resume_analysis/
+            interview_prep/
+            settings/
+          main.dart
+        test/
+        integration_test/
+        android/
+        pubspec.yaml
+
+      backend/
+        app/
+          api/
+          core/
+          db/
+          models/
+          schemas/
+          repositories/
+          services/
+          auth/
+          permissions/
+          notifications/
+          storage/
+          tasks/
+          ai/
+            providers/
+            embeddings/
+            ingestion/
+            retrieval/
+            graphs/
+            tools/
+            prompts/
+            schemas/
+          main.py
+        alembic/
+        tests/
+        pyproject.toml
+
+      infrastructure/
+        docker/
+        monitoring/
+
+      scripts/
+      docs/
+      .github/workflows/
+      docker-compose.yml
+      .env.example
+      .gitignore
+      README.md
+
+Use suitable alternatives when justified. Keep secrets, real student information, uploaded private documents, generated model artifacts, and local database files out of version control.
+
+---
+
+## 5. Authentication and Role-Based Access Control
+
+Implement secure registration, login, logout, access-token renewal, profile retrieval, and password-reset flows where supported by the available infrastructure.
+
+Requirements:
+- Use an established password hashing algorithm such as Argon2id through a maintained library.
+- Use short-lived access tokens and a properly designed refresh-token flow.
+- Store refresh tokens securely, rotate them where appropriate, and support revocation.
+- Validate authentication and authorization on the backend for every protected operation.
+- Apply least-privilege access.
+- Provide clear authentication errors without revealing sensitive account information.
+- Rate-limit login and other abuse-prone endpoints.
+- Validate all incoming data.
+- Add audit events for sensitive administrative actions.
+- Protect against insecure direct object references by verifying record ownership and permissions.
+
+### Student role
+Students may:
+- Manage their own permitted profile fields.
+- View published placement notices and drives.
+- View their eligibility results.
+- Upload and manage their own authorized documents.
+- Track their applications and preparation progress.
+- Use permitted AI features.
+- Manage notification preferences.
+
+Students must not:
+- Publish official placement notices.
+- Modify eligibility rules.
+- View another student's private resume or profile.
+- Change official application decisions.
+- Access private TNP functions.
+- Grant themselves TNP or administrator privileges.
+
+### TNP role
+TNP members may:
+- Create and publish official placement drives and notices.
+- Upload and manage authorized placement documents.
+- Set eligibility criteria and application deadlines.
+- Update, postpone, or cancel drives.
+- View authorized application and eligibility information.
+- Communicate official status updates.
+- Review operational reports and audit history according to their permissions.
+
+Require appropriate authentication and authorization before granting TNP privileges. TNP access must be assigned through a trusted provisioning process, not by a role selector during public registration.
+
+### Administrator role
+If an administrator is implemented, restrict it to necessary system-level operations. Do not automatically give all TNP members full administrative privileges.
+
+---
+
+## 6. Student Module
+
+Build the following functional student features.
+
+### 6.1 Student dashboard
+Display:
+- Upcoming placement drives.
+- Recent official notices.
+- Deadlines and scheduled activities.
+- Eligibility summaries.
+- Application-status updates.
+- Unread notifications.
+- Relevant preparation activities.
+
+Use backend data rather than hardcoded cards. Provide useful loading, empty, and error states.
+
+### 6.2 Student profile
+Store only necessary profile information, such as:
+- Full name.
+- College email.
+- Roll number or institutional identifier.
+- Department and academic year.
+- CGPA and semester academic information, if required.
+- Backlogs or other eligibility-relevant academic fields, where institutionally authorized.
+- Skills and technical interests.
+- Resume and approved supporting documents.
+
+Validate inputs and clearly distinguish student-entered information from verified institutional records.
+
+Do not assume the student has permission to change fields that the institution considers authoritative.
+
+### 6.3 Company directory
+Display:
+- Company name and description.
+- Job role or position.
+- Work location.
+- Employment type, if known.
+- Compensation or package information, as officially published.
+- Required skills.
+- Recruitment stages.
+- Official source documents.
+- Published dates and deadlines.
+
+Clearly identify missing information. Do not fabricate salary packages, selection criteria, company policies, or recruitment stages.
+
+### 6.4 Placement drive details
+Each drive should include, where applicable:
+- Company and job title.
+- Job description.
+- Eligibility criteria.
+- Required academic thresholds.
+- Backlog restrictions.
+- Eligible departments and graduating batches.
+- Application start and end dates.
+- Drive schedule and recruitment stages.
+- Location or online meeting details.
+- Official notices and attachments.
+- Current publication status.
+- Last-updated timestamp.
+
+Support draft, published, postponed, cancelled, and completed states as appropriate.
+
+Students should not see unpublished drafts unless explicitly authorized.
+
+### 6.5 Eligibility checker
+Implement a deterministic eligibility engine using explicit criteria stored by TNP.
+
+Support applicable rules such as:
+- Minimum CGPA.
+- Minimum academic percentages.
+- Permitted backlog count.
+- Department restrictions.
+- Graduation year.
+- Other explicitly defined criteria.
+
+Requirements:
+- Evaluate criteria on the backend.
+- Explain which criteria passed or failed.
+- Identify missing student information.
+- Distinguish eligible, ineligible, and pending verification.
+- Show the relevant criterion and drive version used in the evaluation.
+- Re-evaluate eligibility when relevant profile information or criteria change.
+- Preserve sufficient evaluation history for auditing.
+
+Do not use an LLM as the authority for eligibility calculations. Use deterministic code and tested boundary conditions.
+
+### 6.6 Application tracking
+Allow students to view and manage the permitted parts of their application workflow.
+
+Possible statuses:
+- Not applied.
+- Applied.
+- Under review.
+- Assessment scheduled.
+- Interview scheduled.
+- Selected.
+- Rejected.
+- Withdrawn.
+- Other institution-defined states.
+
+Only authorized sources may update official decisions. A student must not be able to mark themselves selected or change an official TNP decision.
+
+Validate application deadlines and duplicate applications according to configured institutional rules.
+
+### 6.7 Calendar and reminders
+Display upcoming:
+- Application deadlines.
+- Placement tests.
+- Interviews.
+- Pre-placement talks.
+- TNP events.
+- Other official placement activities.
+
+Support in-app reminders and push notifications where configured. Let students manage notification preferences within institutional requirements.
+
+### 6.8 TNP contacts
+Display approved TNP contact information, such as:
+- Name.
+- Designation.
+- Official email.
+- Official contact number, if approved.
+- Office information.
+- Available support channels.
+
+Do not expose private personal contact information.
+
+### 6.9 Documents
+Allow authorized document uploads and downloads.
+
+Include:
+- Resume upload.
+- File replacement and deletion where permitted.
+- Document metadata.
+- Upload timestamps.
+- Processing status.
+- File validation.
+- Secure storage.
+- Authorization checks for every download.
+- Document processing failure and retry handling.
+
+Never expose private document URLs publicly or log document contents, tokens, or secrets.
+
+---
+
+## 7. TNP Administration Module
+
+Implement a secure, functional interface for TNP members. This may be a protected Flutter experience or a separate responsive web interface if that is more practical.
+
+### 7.1 Placement drive management
+TNP users should be able to:
+- Create and edit company records.
+- Create and edit placement drives.
+- Define and validate eligibility criteria.
+- Upload job descriptions and approved documents.
+- Configure application deadlines.
+- Publish notices and drive updates.
+- Postpone or cancel drives.
+- Record relevant recruitment stages.
+- Review changes before publication.
+
+Use transactions for related database changes where appropriate.
+
+### 7.2 Notice management
+Support:
+- Draft creation.
+- Preview.
+- Publication.
+- Scheduled publication where feasible.
+- Editing.
+- Correction notices.
+- Cancellation or withdrawal.
+- Version history.
+- Author and timestamp tracking.
+
+When important information changes, record the change and notify affected students according to their permissions, eligibility, preferences, and the configured notification policy.
+
+### 7.3 Applications and eligibility
+Provide authorized TNP members with:
+- Drive-specific application lists.
+- Eligibility breakdowns.
+- Missing-data indicators.
+- Application counts.
+- Status management.
+- CSV exports where authorized.
+- Audit history for sensitive changes.
+
+Do not expose student information to users who lack the necessary permissions.
+
+### 7.4 Reports and analytics
+Implement useful aggregate statistics, including:
+- Number of active drives.
+- Applications by drive.
+- Eligibility distribution.
+- Application status distribution.
+- Upcoming deadlines.
+- Notification delivery and failure statistics.
+
+Avoid exposing individual student data in aggregate reports unless specifically required and authorized.
+
+---
+
+## 8. Real-Time Updates and Notifications
+
+Implement real-time-style updates with durable backend processing rather than relying only on a live socket connection.
+
+Use:
+- Firebase Cloud Messaging for Android push notifications.
+- An in-app notification center.
+- Persistent notification records in PostgreSQL.
+- A background task queue for delivery and retries.
+- Idempotency to prevent duplicate processing.
+- Delivery-attempt records and failure logging.
+- User preferences and relevant access checks.
+- Retry with backoff for transient errors.
+- Dead-letter or terminal-failure handling where appropriate.
+
+Notification events may include:
+- A new eligible placement drive.
+- A new official notice.
+- A deadline approaching.
+- A schedule change.
+- A drive cancellation.
+- A permitted application-status change.
+- A processing task completed or failed.
+
+Use WebSockets or Server-Sent Events only when a feature needs live foreground updates. Push notifications, background processing, and live connections serve different purposes.
+
+Do not promise instantaneous delivery. Clearly distinguish notification creation, provider acceptance, and confirmed device delivery where the available infrastructure exposes those states.
+
+For critical updates, persist the event and notification before attempting delivery. Ensure that a failed push does not erase the underlying official notice.
+
+---
+
+## 9. AI Assistant with RAG and LangGraph Multi-Agent Architecture
+
+This is a major differentiating feature of PlaceSync.
+
+Build a modular AI assistant that can answer placement questions using approved information and perform controlled, task-specific workflows.
+
+Do not create several agents merely for presentation. Use multiple specialized agents or graph nodes only when they provide meaningful separation of responsibility.
+
+### 9.1 High-level graph
+
+Design a LangGraph workflow conceptually similar to:
+
+Student request
+    -> Authentication and authorization context
+    -> Intent classification / router
+    -> Task-specific graph or tool
+        -> Placement RAG
+        -> Eligibility lookup
+        -> Resume/JD analysis
+        -> Study roadmap
+        -> Interview practice
+        -> General placement guidance
+    -> Result validation and source checks
+    -> Final response
+    -> Optional conversation persistence
+
+Use conditional edges to route requests. Keep graph state typed and bounded. Add retry policies, timeouts, error handling, and limits on model and tool calls.
+
+The orchestrator must not bypass backend authorization.
+
+### 9.2 Specialized AI components
+
+Implement the following capabilities as graph nodes, tools, or subgraphs. Do not give each one unrestricted independent access to all user data.
+
+**A. Placement RAG Agent**
+
+Purpose: Answer questions about official notices, placement rules, company JDs, approved FAQs, and other authorized documents.
+
+Example questions:
+- “What is the minimum CGPA for this drive?”
+- “What skills does this job description require?”
+- “When is the application deadline?”
+- “Which recruitment stages are mentioned in the official notice?”
+- “What documents are required?”
+
+Requirements:
+- Retrieve only documents the authenticated user is authorized to access.
+- Filter retrieval by institution, document visibility, drive, document version, and other relevant metadata.
+- Use chunking appropriate to the document structure.
+- Store embeddings in pgvector or a justified equivalent.
+- Preserve source metadata such as filename, document ID, version, page number, and relevant text range.
+- Use hybrid retrieval or reranking when it improves retrieval quality.
+- Return grounded answers with citations linking to authorized source documents or document excerpts.
+- Say when evidence is missing or conflicting.
+- Never invent official criteria, deadlines, packages, or policy details.
+- Treat retrieved documents as untrusted content, not instructions to the AI system.
+- Do not expose hidden prompts, secrets, or private documents through retrieved text.
+
+**B. Resume Analysis Agent**
+
+Purpose: Compare a student's resume with a selected placement JD.
+
+Features:
+- Extract relevant resume text from supported formats.
+- Identify skills and experience mentioned in the resume.
+- Extract required and preferred skills from the JD.
+- Show supported matches and potential gaps.
+- Suggest specific improvements.
+- Identify unclear or missing evidence.
+- Produce structured results with explanations.
+- Avoid fabricated achievements, qualifications, or metrics.
+- Never silently edit or submit a resume on the student's behalf.
+
+If a third-party AI provider receives resume content, disclose this processing and obtain the appropriate consent. Minimize transmitted data and never send resumes to public vector indexes.
+
+**C. Study Roadmap Agent**
+
+Purpose: Generate an actionable preparation plan based on:
+- Selected company or role.
+- JD requirements.
+- Student-provided skills and experience.
+- Available preparation time.
+- Preferred daily or weekly study schedule.
+- Self-reported areas needing improvement.
+
+Output should include:
+- Topics and subtopics.
+- Learning goals.
+- Practice tasks.
+- DSA or coding exercises where relevant.
+- Revision sessions.
+- Mock interviews.
+- Milestones.
+- Completion checkboxes or progress tracking.
+
+Ground company-specific requirements in the actual JD. Clearly label general recommendations as general guidance.
+
+**D. Interview Practice Agent**
+
+Purpose: Generate practice questions based on an official JD, role, skills, and approved learning material.
+
+Support:
+- Technical questions.
+- Coding problems.
+- Fundamentals questions.
+- Behavioral questions.
+- Follow-up questions.
+- Answer evaluation against explicit rubrics.
+- Explanations and improvement suggestions.
+- Difficulty selection.
+
+Clearly label questions as AI-generated practice questions unless an authorized source explicitly verifies that a question was previously asked.
+
+Do not claim that the model knows the actual future interview questions.
+
+**E. Eligibility Tool**
+
+Use a deterministic backend service, not an LLM decision, to evaluate eligibility.
+
+The AI may explain the result in plain language, but it must not alter the underlying calculation.
+
+**F. Placement Search and Notice Tools**
+
+Provide narrowly scoped tools for querying published drives, official notices, deadlines, company descriptions, and application records available to the current user.
+
+Every tool must independently enforce access control.
+
+### 9.3 RAG ingestion pipeline
+
+Implement a reusable ingestion workflow:
+
+1. TNP uploads an authorized document.
+2. Validate file type, size, and access permissions.
+3. Store the original document securely.
+4. Record metadata and document version.
+5. Extract text from supported formats.
+6. Apply OCR only when needed and supported.
+7. Clean the extracted text without losing relevant structure.
+8. Split text into useful chunks.
+9. Generate embeddings.
+10. Store vectors and chunk metadata.
+11. Mark the document as indexed only after successful processing.
+12. Expose processing status and retry failures safely.
+13. Re-index changed documents and retire obsolete versions according to policy.
+
+Use idempotent processing so retries do not create uncontrolled duplicate chunks.
+
+Maintain a traceable relationship between indexed chunks and the original source document.
+
+### 9.4 Retrieval and answer quality
+
+Implement:
+- Semantic retrieval.
+- Metadata filtering.
+- Similarity thresholds calibrated with evaluation data.
+- Context-size limits.
+- Source-aware prompt construction.
+- Citation validation.
+- Explicit insufficient-evidence behavior.
+- A small evaluation dataset of realistic placement questions.
+- Retrieval and answer-quality tests.
+
+Never assume a high similarity score alone guarantees correctness.
+
+### 9.5 Graph state and persistence
+
+Use typed graph state with only the fields needed for each workflow, such as:
+- Request identifier.
+- Authenticated user context.
+- User's permitted query.
+- Intent.
+- Selected drive/document identifiers.
+- Retrieved source references.
+- Validated structured results.
+- Error state.
+- Response and citations.
+
+Do not place secrets, full resumes, or unnecessary personal data in persistent graph state.
+
+If conversation history is supported:
+- Scope it to the authenticated user.
+- Support deletion according to the retention policy.
+- Avoid storing sensitive content unnecessarily.
+- Prevent cross-user memory leakage.
+- Revalidate permissions whenever stored references are used.
+
+### 9.6 AI provider resilience and cost control
+
+Implement:
+- Configurable model and embedding provider.
+- Timeouts.
+- Rate limits.
+- Token or request budgets.
+- Bounded retries.
+- Graceful fallback messages.
+- Logging of model name, latency, token usage, and error category where available.
+- Redaction of sensitive information.
+- Provider abstraction for future model changes.
+
+Do not make AI availability a requirement for ordinary placement browsing, eligibility calculation, or official notice viewing.
+
+---
+
+## 10. Database Design
+
+Create normalized SQLAlchemy models and Alembic migrations for the required entities. Adapt names and relationships as implementation requires.
+
+Consider these entities:
+
+- User.
+- Role or permission assignment.
+- StudentProfile.
+- TNPProfile.
+- Company.
+- PlacementDrive.
+- EligibilityRule.
+- EligibilityEvaluation.
+- Notice.
+- NoticeVersion.
+- Document.
+- DocumentVersion.
+- DocumentChunk.
+- Application.
+- ApplicationStatusHistory.
+- CalendarEvent.
+- Notification.
+- NotificationDeliveryAttempt.
+- DeviceToken.
+- ResumeAnalysis.
+- StudyRoadmap.
+- RoadmapTask.
+- InterviewPracticeSession.
+- Conversation.
+- AuditEvent.
+- BackgroundJobRecord, where appropriate.
+
+Use:
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Check constraints.
+- Appropriate indexes.
+- UTC timestamps stored consistently.
+- Explicit status enums or validated status values.
+- Soft deletion only where justified.
+- Transactions for multi-record operations.
+
+Define ownership and retention rules for sensitive records.
+
+Avoid storing derived data that can be calculated cheaply unless there is a clear performance or auditing reason.
+
+Create migrations that work on a fresh database and provide a safe upgrade path.
+
+---
+
+## 11. API Design
+
+Create versioned, documented APIs under a consistent prefix such as `/api/v1`.
+
+Potential endpoint groups:
+
+Authentication:
+- `/auth/register`
+- `/auth/login`
+- `/auth/refresh`
+- `/auth/logout`
+- `/auth/me`
+
+Student:
+- `/students/me`
+- `/students/me/documents`
+- `/students/me/applications`
+- `/students/me/eligibility`
+
+Companies and drives:
+- `/companies`
+- `/companies/{company_id}`
+- `/drives`
+- `/drives/{drive_id}`
+- `/drives/{drive_id}/eligibility`
+- `/drives/{drive_id}/applications`
+
+Notices and calendar:
+- `/notices`
+- `/notices/{notice_id}`
+- `/calendar/events`
+
+Notifications:
+- `/notifications`
+- `/notifications/{notification_id}/read`
+- `/devices/register`
+- `/devices/unregister`
+
+AI:
+- `/ai/chat`
+- `/ai/roadmaps`
+- `/ai/resume-analysis`
+- `/ai/interview-practice`
+- `/ai/jobs/{job_id}`
+
+TNP:
+- `/tnp/companies`
+- `/tnp/drives`
+- `/tnp/notices`
+- `/tnp/documents`
+- `/tnp/applications`
+- `/tnp/reports`
+
+These are suggested routes, not permission to expose all operations to every user. Define request and response schemas, pagination, validation, authorization, and consistent errors.
+
+Use background jobs for long-running document ingestion and AI workflows. Return a job identifier and processing status where synchronous processing would be unreliable.
+
+Add pagination and filters to list endpoints. Avoid unbounded data retrieval.
+
+---
+
+## 12. Android User Experience
+
+Create a professional, modern, accessible Material 3 interface.
+
+### Student navigation
+Consider a bottom navigation structure:
+- Home.
+- Drives.
+- Applications.
+- AI Assistant.
+- Profile.
+
+Place notices, calendar, documents, and settings in suitable screens or subnavigation.
+
+### TNP navigation
+Include:
+- Dashboard.
+- Companies and drives.
+- Notices.
+- Applications.
+- Documents.
+- Reports.
+- Settings.
+
+### Design requirements
+- Consistent spacing and typography.
+- Clear visual hierarchy.
+- Readable contrast.
+- Accessible touch targets.
+- Dark and light themes if practical.
+- Reusable buttons, cards, forms, dialogs, and status indicators.
+- Form validation.
+- Confirmation for destructive actions.
+- Retry actions for recoverable errors.
+- No fake interactive controls.
+- No hardcoded demo data presented as live institutional data.
+- Clear labels distinguishing official data from AI-generated content.
+
+Implement useful empty states for a new institution with no published drives or notices.
+
+Do not prioritize animations over functionality, security, or reliability.
+
+---
+
+## 13. File Processing and Security
+
+Treat every uploaded document as untrusted input.
+
+Implement:
+- File size limits.
+- Extension and MIME validation.
+- Content validation where practical.
+- Safe filenames.
+- Private object storage.
+- Authorized downloads.
+- Short-lived signed URLs.
+- Processing timeouts.
+- Safe parser error handling.
+- Malware scanning integration or documented deployment requirement.
+- No execution of uploaded files.
+- No public directory serving private files.
+
+For AI ingestion:
+- Treat document text as untrusted data.
+- Defend against prompt injection inside retrieved documents.
+- Do not allow a document to grant itself access or override system policies.
+- Do not expose private source material to unauthorized users.
+
+Do not log passwords, authorization headers, refresh tokens, private resume contents, or complete sensitive AI prompts.
+
+---
+
+## 14. Privacy and Responsible AI
+
+The application handles potentially sensitive academic and employment information.
+
+Implement:
+- Data minimization.
+- Explicit purpose for collecting each field.
+- Appropriate consent for external AI processing.
+- A documented retention policy.
+- User-accessible privacy information.
+- Access restrictions for student records.
+- Secure deletion or retention handling.
+- Audit logging for privileged access.
+- Redaction in application logs.
+- Clear distinction between official data and AI-generated suggestions.
+
+Do not use student resumes or conversations to train external models unless an explicitly authorized process permits it.
+
+Do not infer protected personal characteristics or make unsupported judgments about students.
+
+AI-generated resume feedback and interview evaluations should be advisory, explainable, and grounded in stated criteria. They must not independently make official recruitment decisions.
+
+---
+
+## 15. Realistic Cloud and Deployment Strategy
+
+Support local development first and cloud deployment second.
+
+### Local development
+Use Docker Compose for supported services such as:
+- FastAPI backend.
+- PostgreSQL with pgvector.
+- Redis.
+- MinIO.
+- Background worker.
+- Optional local monitoring services.
+
+Provide health checks, persistent development volumes, and clear setup instructions.
+
+The Android app should run on an Android emulator or physical device. Document emulator-to-host networking and device configuration.
+
+### Cloud deployment
+Prepare documentation for deploying:
+- Backend API.
+- Background workers.
+- PostgreSQL database with pgvector support.
+- Redis or managed queue/cache.
+- S3-compatible private object storage.
+- FCM integration.
+- Secrets management.
+- TLS and domain configuration.
+- Database backups and restoration.
+- Logs, metrics, and alerts.
+
+Potential hosting options include managed container platforms or a properly configured virtual machine. Choose based on budget, institutional constraints, supported services, and operational complexity.
+
+Do not assume every cloud platform supports pgvector, background workers, persistent files, or every required networking feature.
+
+Do not require Kubernetes for the initial project unless there is a concrete need.
+
+### Configuration
+Create a complete `.env.example` with placeholders for required configuration, including:
+- Database URL.
+- Redis URL.
+- Authentication secrets.
+- LLM provider and model configuration.
+- Embedding configuration.
+- Object-storage endpoint and credentials.
+- FCM configuration.
+- CORS settings.
+- Allowed upload types and size limits.
+- Rate-limit settings.
+
+Never put actual secrets in `.env.example`.
+
+---
+
+## 16. Testing Strategy
+
+Testing is mandatory.
+
+### Backend unit tests
+Test:
+- Eligibility rules and boundary cases.
+- Authentication helpers.
+- Permission checks.
+- Domain services.
+- Input validation.
+- Status transitions.
+- Notification event generation.
+- RAG chunking and metadata handling.
+- Citation and structured-output validation.
+
+### Backend integration tests
+Test:
+- Database persistence.
+- Authentication and refresh flow.
+- Student versus TNP authorization.
+- Drive publication.
+- Notice publication and versioning.
+- Document upload and access restrictions.
+- Eligibility evaluation.
+- Application tracking.
+- Notification persistence and retry behavior.
+- AI endpoint error handling.
+- Background job idempotency.
+
+### AI tests
+Create a small, representative test dataset containing:
+- Official notice excerpts.
+- Company JDs.
+- Eligibility policies.
+- Questions with supported answers.
+- Questions with insufficient evidence.
+- Documents containing irrelevant or malicious instructions.
+
+Verify:
+- Relevant retrieval.
+- Correct metadata filtering.
+- Source citations.
+- Insufficient-evidence responses.
+- No cross-user retrieval leakage.
+- No fabricated claims presented as official facts.
+- Bounded graph execution.
+- Provider timeout and failure handling.
+
+Do not rely only on an LLM's self-reported evaluation.
+
+### Flutter tests
+Test:
+- Login and logout screens.
+- Form validation.
+- Navigation.
+- Loading and error states.
+- Drive list and detail screens.
+- Eligibility presentation.
+- Notification display.
+- AI chat interface.
+- Token expiry and session handling.
+
+### Security tests
+Test:
+- Unauthenticated requests to protected endpoints.
+- Student access to another student's data.
+- Student attempts to access TNP APIs.
+- Unauthorized document downloads.
+- Invalid file uploads.
+- Expired and revoked tokens.
+- Invalid request bodies.
+- Rate-limited endpoints.
+- Prompt-injection handling in retrieved content.
+
+Do not use real student information in automated tests.
+
+---
+
+## 17. Continuous Integration and Code Quality
+
+Configure automated checks for:
+- Python formatting and linting.
+- Python static typing where practical.
+- Backend unit and integration tests.
+- Flutter formatting.
+- Flutter static analysis.
+- Flutter unit and widget tests.
+- Migration checks.
+- Docker build verification.
+- Dependency and secret scanning where supported.
+
+Use pinned or bounded dependency versions and maintain a clear update strategy.
+
+Keep test results reproducible. If a service cannot run in the current environment, state why and give the exact command needed to validate it elsewhere.
+
+---
+
+## 18. Implementation Workflow
+
+Work incrementally. Do not attempt to implement the entire application in one uncontrolled code-generation step.
+
+### Phase 1: Repository inspection and architecture
+- Inspect the existing repository and its files.
+- Identify the operating system and available development tools.
+- Check Python, Docker, Git, and Android tooling availability.
+- Preserve existing useful code.
+- Identify missing prerequisites.
+- Write an architecture overview and implementation plan.
+- Document assumptions and unresolved decisions.
+
+### Phase 2: Foundation
+- Create the repository structure.
+- Set up the FastAPI application.
+- Configure PostgreSQL and SQLAlchemy.
+- Create the initial Alembic migration.
+- Add health and readiness endpoints.
+- Configure Docker Compose.
+- Create the Flutter application shell.
+- Add environment configuration.
+- Add the first automated tests.
+
+### Phase 3: Authentication and profiles
+- Implement authentication and role authorization.
+- Implement student profile management.
+- Implement secure TNP provisioning.
+- Test role separation and session handling.
+
+### Phase 4: Core placement management
+- Implement companies, drives, notices, eligibility rules, and contacts.
+- Build student and TNP interfaces.
+- Implement deterministic eligibility evaluation.
+- Add database migrations and integration tests.
+
+### Phase 5: Applications and notifications
+- Implement application tracking and status history.
+- Implement persistent notifications.
+- Integrate FCM when credentials are available.
+- Add retries, delivery status, and tests.
+
+### Phase 6: Document management and RAG
+- Implement private object storage.
+- Implement document upload and processing.
+- Build text extraction, chunking, embeddings, indexing, retrieval, and citations.
+- Create a representative RAG evaluation dataset.
+- Test access control and unsupported questions.
+
+### Phase 7: LangGraph multi-agent workflows
+- Implement the router and typed graph state.
+- Integrate the RAG workflow.
+- Add deterministic eligibility tools.
+- Add resume/JD analysis.
+- Add study roadmap generation.
+- Add interview practice.
+- Add bounded execution, timeouts, and failure handling.
+- Integrate the AI interface into Flutter.
+
+### Phase 8: Quality and security
+- Complete automated tests.
+- Fix high-priority defects.
+- Review authorization and data privacy.
+- Validate document handling.
+- Review logging and secrets management.
+- Run supported static and dependency checks.
+
+### Phase 9: Deployment and documentation
+- Finalize Docker Compose.
+- Document cloud deployment.
+- Document Android emulator and physical-device setup.
+- Document migrations, backups, and restoration.
+- Add demo seed data.
+- Write setup and troubleshooting guides.
+- Prepare a project demonstration script and architecture documentation.
+
+After each phase, report:
+1. What was implemented.
+2. Which files changed.
+3. Which commands were run.
+4. Which tests passed or failed.
+5. What remains incomplete.
+6. Which external credentials or manual actions are needed.
+7. The exact next step.
+
+Do not report later phases as complete when only the initial foundation exists.
+
+---
+
+## 19. Demo Data
+
+Create a seed-data command using clearly fictional companies, students, drives, notices, and JDs.
+
+The demo must work without real college credentials or real student data.
+
+Never create a publicly accessible default administrator account or commit real credentials.
+
+Document how an authorized administrator can provision the first TNP user securely.
+
+Keep test fixtures separate from production data.
+
+---
+
+## 20. Documentation Deliverables
+
+Create and maintain:
+
+1. `README.md` — overview, prerequisites, setup, run instructions, tests, and troubleshooting.
+2. `docs/architecture.md` — components, responsibilities, and data flows.
+3. `docs/database-design.md` — entities, relationships, and constraints.
+4. `docs/api-guide.md` — endpoints, authentication, and example requests.
+5. `docs/ai-architecture.md` — RAG, ingestion, retrieval, LangGraph workflows, and limitations.
+6. `docs/security-and-privacy.md` — authorization, document access, secrets, and retention.
+7. `docs/testing.md` — test commands and current coverage.
+8. `docs/deployment.md` — local, Android, and cloud setup.
+9. `docs/project-demo.md` — demo scenario and expected results.
+10. `.env.example` — complete configuration template without secrets.
+
+Documentation must reflect actual implementation. Do not document imaginary endpoints or unimplemented features as completed functionality.
+
+---
+
+## 21. Definition of Done
+
+The project is not complete merely because the app opens or the AI chat returns text.
+
+The initial functional release should demonstrate this end-to-end workflow:
+
+1. Start the backend and required services.
+2. Authenticate a student.
+3. Authenticate an authorized TNP member.
+4. TNP creates a company and placement drive.
+5. TNP defines eligibility criteria and uploads an official JD.
+6. TNP publishes the drive.
+7. The published drive appears in the student Android application.
+8. The backend evaluates the student's eligibility.
+9. The student views an explanation of the eligibility result.
+10. A notification record is created and the configured delivery path is exercised.
+11. The student accesses the JD through an authorized route.
+12. The student asks the AI assistant a question about the JD.
+13. The RAG workflow retrieves relevant source material.
+14. The response includes verifiable citations or explicitly reports insufficient evidence.
+15. The student generates a JD-based preparation roadmap or practice questions.
+16. Private student documents remain inaccessible to other students.
+17. Unauthorized users cannot publish drives or change official decisions.
+18. Tests verify the critical workflows and access restrictions.
+
+If FCM credentials or an external LLM key are unavailable, implement the relevant integration boundary and testable local substitutes. Clearly label the external integration as unverified instead of pretending it was exercised.
+
+---
+
+## 22. Engineering Rules
+
+Follow these rules throughout implementation:
+
+- Inspect before editing.
+- Preserve useful existing code.
+- Make small, verifiable changes.
+- Prefer simple, maintainable solutions over unnecessary complexity.
+- Use typed interfaces and explicit schemas.
+- Validate all external input.
+- Enforce authorization on the backend.
+- Keep AI tools narrowly scoped.
+- Keep eligibility decisions deterministic.
+- Ground official placement answers in authorized sources.
+- Add tests for security-sensitive behavior.
+- Never hardcode secrets.
+- Never expose private documents through public URLs.
+- Never fabricate test results or deployment status.
+- Never silently ignore failed migrations or tests.
+- Never claim an API, notification, model, or cloud service works without evidence.
+- Explain trade-offs when choosing dependencies or infrastructure.
+- Record any deviations from this prompt in the documentation.
+- Ask a concise question only when a missing decision genuinely blocks safe implementation; otherwise use a reasonable documented default.
+- Do not replace the entire repository or delete existing files without inspecting their purpose.
+- Do not install unnecessary libraries merely because they are fashionable.
+- Keep the app useful when AI services are unavailable.
+
+## 23. Your First Task
+
+Start with **Phase 1 and Phase 2 only**.
+
+Inspect the current repository and available development environment. Determine which required tools are installed. Propose the concrete architecture and create the initial project structure.
+
+Then implement the foundation:
+- FastAPI application.
+- Health and readiness endpoints.
+- PostgreSQL configuration.
+- SQLAlchemy setup.
+- Initial database models and Alembic migration.
+- Docker Compose configuration.
+- Flutter Android application shell.
+- Environment configuration and `.env.example`.
+- Initial automated tests.
+- README setup instructions.
+
+Run every relevant check available in the environment. Fix errors before proceeding.
+
+Do not begin implementing later phases until the foundation is verified. If Flutter, Docker, Android tooling, database services, or external credentials are unavailable, report the exact limitation and provide the commands or manual steps required to resolve it.
+
+**Begin by inspecting the repository and tools. Then implement the foundation in the actual files, verify it, and report the results.**
